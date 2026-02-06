@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ML-Enhanced Cache Simulator</title>
+    <!-- Link to the external CSS file -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c4.97 0 9 4.03 9 9 0 4.97-4.03 9-9 9s-9-4.03-9-9c0-4.97 4.03-9 9-9z"/><path d="M12 2a5 5 0 0 1 5 5v5"/><path d="M12 2a5 5 0 0 0-5 5v5"/><path d="M12 12v9"/></svg>
+            ML Cache Simulator
+        </h1>
+        <div style="font-size: 0.9rem; color: var(--text-muted);">RL-Based Replacement + Bypass</div>
+    </header>
+
+    <main>
+        <!-- Left Sidebar: Configuration -->
+        <section class="panel">
+            <div class="panel-header">Configuration</div>
+            
+            <div class="control-group">
+                <label for="policy-select">Replacement Policy</label>
+                <select id="policy-select">
+                    <option value="FIFO">First-In-First-Out (FIFO)</option>
+                    <option value="LRU">Least Recently Used (LRU)</option>
+                    <option value="LFU">Least Frequently Used (LFU)</option>
+                    <option value="RL">ML: Adaptive Q-Learning (RL)</option>
+                </select>
+            </div>
+            
+            <div id="policy-desc" class="policy-info">
+                <!-- JS updates this -->
+            </div>
+
+            <div class="control-group">
+                <label for="cache-size">Cache Size (Blocks)</label>
+                <input type="number" id="cache-size" value="4" min="1" max="16">
+            </div>
+
+            <div class="control-group" id="ml-controls" style="display: none;">
+                <label for="bypass-toggle">
+                    <input type="checkbox" id="bypass-toggle" checked> Enable Intelligent Bypass
+                </label>
+                <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">
+                    If enabled, the model will skip caching low-utility blocks to save space for high-value data.
+                </div>
+            </div>
+
+            <div class="panel-header" style="margin-top: 1rem;">Access Memory</div>
+            <div class="control-group">
+                <label for="block-input">Block Address (Integer)</label>
+                <input type="number" id="block-input" placeholder="e.g. 105" min="0">
+            </div>
+            <div class="btn-row">
+                <button id="btn-access" class="btn-primary">Access</button>
+                <button id="btn-random" class="btn-secondary">Random</button>
+            </div>
+            <button id="btn-reset" class="btn-danger" style="margin-top: 0.5rem;">Reset Simulation</button>
+        </section>
+
+        <!-- Right Area: Visualization -->
+        <section class="panel">
+            <div class="panel-header">Cache Visualization</div>
+            
+            <div class="stats-bar">
+                <div class="stat-item"><span class="stat-value" id="stat-hits">0</span><span class="stat-label" style="color: var(--success)">Hits</span></div>
+                <div class="stat-item"><span class="stat-value" id="stat-misses">0</span><span class="stat-label" style="color: var(--danger)">Misses</span></div>
+                <div class="stat-item" id="stat-bypass-container" style="display:none;"><span class="stat-value" id="stat-bypass">0</span><span class="stat-label" style="color: var(--warning)">Bypass</span></div>
+                <div class="stat-item"><span class="stat-value" id="stat-rate">0%</span><span class="stat-label">Hit Rate</span></div>
+                <div class="stat-item"><span class="stat-value" id="stat-total">0</span><span class="stat-label">Total</span></div>
+            </div>
+
+            <div id="cache-container" class="cache-grid">
+                <!-- Cache blocks injected by JS -->
+            </div>
+
+            <div class="panel-header" style="margin-top: 1rem;">Operation Log</div>
+            <div id="log-console" class="log-console">
+                <div class="log-entry"><span class="log-step">--</span><span class="log-msg">System Ready. Select a policy to begin.</span></div>
+            </div>
+        </section>
+    </main>
+
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Link to the external JS file (defer waits for HTML to load) -->
+    <script src="script.js" defer></script>
+</body>
+</html>
