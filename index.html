@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ML-Enhanced Cache Simulator</title>
-    <!-- Link to the external CSS file -->
     <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
 
@@ -14,7 +14,10 @@
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c4.97 0 9 4.03 9 9 0 4.97-4.03 9-9 9s-9-4.03-9-9c0-4.97 4.03-9 9-9z"/><path d="M12 2a5 5 0 0 1 5 5v5"/><path d="M12 2a5 5 0 0 0-5 5v5"/><path d="M12 12v9"/></svg>
             ML Cache Simulator
         </h1>
-        <div style="font-size: 0.9rem; color: var(--text-muted);">RL-Based Replacement + Bypass</div>
+        <div style="display: flex; gap: 1rem; align-items: center;">
+            <div style="font-size: 0.9rem; color: var(--text-muted);">RL-Based Replacement + Bypass</div>
+            <button id="theme-toggle" class="btn-icon" title="Toggle Theme">🌓</button>
+        </div>
     </header>
 
     <main>
@@ -23,13 +26,19 @@
             <div class="panel-header">Configuration</div>
             
             <div class="control-group">
-                <label for="policy-select">Replacement Policy</label>
+                <label for="policy-select">Replacement Policy <span class="help-icon" data-help="policy">ℹ️</span></label>
                 <select id="policy-select">
                     <option value="FIFO">First-In-First-Out (FIFO)</option>
                     <option value="LRU">Least Recently Used (LRU)</option>
                     <option value="LFU">Least Frequently Used (LFU)</option>
+                    <option value="CLOCK">Clock (Second Chance)</option>
+                    <option value="OPTIMAL">Belady's Optimal</option>
                     <option value="RL">ML: Adaptive Q-Learning (RL)</option>
                 </select>
+            </div>
+            
+            <div id="complexity-info" class="complexity-box">
+                <!-- JS updates this -->
             </div>
             
             <div id="policy-desc" class="policy-info">
@@ -50,6 +59,15 @@
                 </div>
             </div>
 
+            <div class="panel-header" style="margin-top: 1rem;">Preset Workloads <span class="help-icon" data-help="workloads">ℹ️</span></div>
+            <div class="workload-buttons">
+                <button id="workload-seq" class="btn-secondary btn-small">Sequential</button>
+                <button id="workload-loop" class="btn-secondary btn-small">Loop</button>
+                <button id="workload-random" class="btn-secondary btn-small">Random</button>
+                <button id="workload-zipf" class="btn-secondary btn-small">Zipf</button>
+                <button id="workload-stack" class="btn-secondary btn-small">Stack</button>
+            </div>
+
             <div class="panel-header" style="margin-top: 1rem;">Access Memory</div>
             <div class="control-group">
                 <label for="block-input">Block Address (Integer)</label>
@@ -60,10 +78,28 @@
                 <button id="btn-random" class="btn-secondary">Random</button>
             </div>
             <button id="btn-reset" class="btn-danger" style="margin-top: 0.5rem;">Reset Simulation</button>
+
+            <div class="panel-header" style="margin-top: 1rem;">Comparison Mode <span class="help-icon" data-help="comparison">ℹ️</span></div>
+            <div class="control-group">
+                <label>
+                    <input type="checkbox" id="comparison-toggle"> Enable Side-by-Side Comparison
+                </label>
+                <select id="comparison-policy" style="margin-top: 0.5rem; display: none;">
+                    <option value="FIFO">Compare with FIFO</option>
+                    <option value="LRU">Compare with LRU</option>
+                    <option value="LFU">Compare with LFU</option>
+                    <option value="CLOCK">Compare with Clock</option>
+                    <option value="OPTIMAL">Compare with Optimal</option>
+                    <option value="RL">Compare with RL</option>
+                </select>
+            </div>
+
+            <div class="panel-header" style="margin-top: 1rem;">Benchmark <span class="help-icon" data-help="benchmark">ℹ️</span></div>
+            <button id="btn-benchmark" class="btn-secondary">Run Full Benchmark</button>
         </section>
 
         <!-- Right Area: Visualization -->
-        <section class="panel">
+        <section class="panel" id="main-panel">
             <div class="panel-header">Cache Visualization</div>
             
             <div class="stats-bar">
@@ -74,8 +110,23 @@
                 <div class="stat-item"><span class="stat-value" id="stat-total">0</span><span class="stat-label">Total</span></div>
             </div>
 
-            <div id="cache-container" class="cache-grid">
-                <!-- Cache blocks injected by JS -->
+            <div id="cache-wrapper">
+                <div id="cache-container" class="cache-grid">
+                    <!-- Cache blocks injected by JS -->
+                </div>
+                <div id="comparison-container" class="cache-grid" style="display: none;">
+                    <!-- Comparison cache blocks -->
+                </div>
+            </div>
+
+            <div class="panel-header" style="margin-top: 1rem;">Performance Graph</div>
+            <div class="chart-container">
+                <canvas id="hitRateChart"></canvas>
+            </div>
+
+            <div class="panel-header" style="margin-top: 1rem;">Decision Explanation <span class="help-icon" data-help="explanation">ℹ️</span></div>
+            <div id="explanation-panel" class="explanation-box">
+                <p>Start simulating to see detailed explanations of each decision.</p>
             </div>
 
             <div class="panel-header" style="margin-top: 1rem;">Operation Log</div>
@@ -85,9 +136,27 @@
         </section>
     </main>
 
+    <!-- Benchmark Modal -->
+    <div id="benchmark-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span class="modal-close">&times;</span>
+            <h2>Benchmark Results</h2>
+            <div id="benchmark-results"></div>
+        </div>
+    </div>
+
+    <!-- Help Modal -->
+    <div id="help-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span class="modal-close">&times;</span>
+            <h2 id="help-title">Help</h2>
+            <div id="help-content"></div>
+        </div>
+    </div>
+
     <div id="toast-container" class="toast-container"></div>
 
-    <!-- Link to the external JS file (defer waits for HTML to load) -->
-    <script src="script.js" defer></script>
+    <!-- Main application script -->
+    <script src="js/bundle.js" defer></script>
 </body>
 </html>
