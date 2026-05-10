@@ -213,3 +213,17 @@ This simulator was created as an educational tool for understanding:
 - Reinforcement learning concepts
 - Q-learning applications
 - System-level performance optimization
+
+## Rust RL Cache Core (offline/oracle experimentation)
+
+This repository now also includes a small Rust crate for RL-based cache replacement experiments:
+
+- `src/cache.rs`: cache block/set/cache structures and cache access flow
+- `src/agent.rs`: Q-table RL agent with epsilon-greedy action selection and bypass action
+- `src/belady.rs`: offline Belady oracle preprocessing with backward next-use-distance annotation
+
+Run the Rust tests with:
+
+```bash
+cargo test
+```
