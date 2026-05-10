@@ -34,6 +34,10 @@ pub struct RLAgent {
 }
 
 impl RLAgent {
+    fn bypass_index(&self) -> usize {
+        self.ways
+    }
+
     pub fn new(
         ways: usize,
         exploration_rate: f32,
@@ -62,7 +66,7 @@ impl RLAgent {
         let mut rng = rand::thread_rng();
 
         let action = if rng.gen::<f32>() < self.exploration_rate {
-            rng.gen_range(0..=self.ways)
+            rng.gen_range(0..=self.bypass_index())
         } else {
             q_values
                 .iter()
@@ -72,7 +76,7 @@ impl RLAgent {
                 .expect("q-values should not be empty")
         };
 
-        if action == self.ways {
+        if action == self.bypass_index() {
             None
         } else {
             Some(action)
@@ -95,7 +99,7 @@ impl RLAgent {
             .reduce(f32::max)
             .unwrap_or(0.0);
 
-        let action_index = action.unwrap_or(self.ways);
+        let action_index = action.unwrap_or(self.bypass_index());
         if let Some(q_values) = self.q_table.get_mut(state) {
             let current_q = q_values[action_index];
             q_values[action_index] = current_q
@@ -111,7 +115,7 @@ impl RLAgent {
 
     #[cfg(test)]
     pub fn q_value(&self, state: &RLState, action: Option<usize>) -> f32 {
-        let action_index = action.unwrap_or(self.ways);
+        let action_index = action.unwrap_or(self.bypass_index());
         self.q_table[state][action_index]
     }
 }
