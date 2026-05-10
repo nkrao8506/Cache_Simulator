@@ -24,6 +24,11 @@ impl TraceEntry {
 /// Annotates each trace entry with the forward distance to the next use
 /// of the same address (`usize::MAX` if not reused).
 pub fn calculate_next_use_distance(mut trace: Vec<TraceEntry>) -> Vec<TraceEntry> {
+    annotate_next_use_distance_in_place(&mut trace);
+    trace
+}
+
+pub fn annotate_next_use_distance_in_place(trace: &mut [TraceEntry]) {
     let mut next_seen_index: HashMap<u64, usize> = HashMap::new();
 
     for idx in (0..trace.len()).rev() {
@@ -33,8 +38,6 @@ pub fn calculate_next_use_distance(mut trace: Vec<TraceEntry>) -> Vec<TraceEntry
             .map_or(usize::MAX, |next_idx| next_idx - idx);
         next_seen_index.insert(address, idx);
     }
-
-    trace
 }
 
 #[cfg(test)]

@@ -65,21 +65,25 @@ impl RLAgent {
         let q_values = self.q_table.get(state).expect("state must exist");
         let mut rng = rand::thread_rng();
 
-        let action = if rng.gen::<f32>() < self.exploration_rate {
-            rng.gen_range(0..=self.bypass_index())
+        if rng.gen::<f32>() < self.exploration_rate {
+            let sampled = rng.gen_range(0..(self.ways + 1));
+            if sampled == self.bypass_index() {
+                None
+            } else {
+                Some(sampled)
+            }
         } else {
-            q_values
+            let action = q_values
                 .iter()
                 .enumerate()
                 .max_by(|(_, a), (_, b)| a.total_cmp(b))
                 .map(|(idx, _)| idx)
-                .expect("q-values should not be empty")
-        };
-
-        if action == self.bypass_index() {
-            None
-        } else {
-            Some(action)
+                .expect("q-values should not be empty");
+            if action == self.bypass_index() {
+                None
+            } else {
+                Some(action)
+            }
         }
     }
 
